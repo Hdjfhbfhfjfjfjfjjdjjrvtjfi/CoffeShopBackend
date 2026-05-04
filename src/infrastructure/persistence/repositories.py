@@ -4,7 +4,7 @@ from datetime import datetime
 
 from tortoise.exceptions import DoesNotExist
 
-from src.domain import Position, WorkCard, Product, OrderItem, Employee, Order
+from src.domain import Position, WorkCard, Product, OrderItem, Employee, Order, EntityCreationError
 from src.application import (IOrderRepository, IOrderItemRepository, IProductRepository, IEmployeeRepository,
                              IWorkCardRepository, IPositionRepository)
 from src.infrastructure.interfaces import (IPositionModelMapper, IEmployeeModelMapper, IWorkCardModelMapper,
@@ -275,6 +275,8 @@ class OrderRepository(IOrderRepository):
         employee: EmployeeModel = await self.employee_context.get(
             id=order.employee_id
         )
+        if not (await employee.work_card.is_active):
+            raise EntityCreationError("Сотрудник не находится на работе")
         order_items: list[OrderItemModel] = [await self.order_item_context.get(id=order_item_id)
                                              for order_item_id in order.order_item_ids]
         order_model: OrderModel = await self.order_context.create(

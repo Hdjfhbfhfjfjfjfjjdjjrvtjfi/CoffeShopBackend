@@ -12,7 +12,7 @@ from src.container import Container
 from src.application import (OrderDTO, OrderListDTO, OrderTotalPriceDTO,
                              OrderTotalRevenueOfEmployeeDTO, OrderTotalRevenueOfEmployeesListDTO,
                              IOrderService)
-from src.domain import EntityNotFoundError, EntitySaveError
+from src.domain import EntityNotFoundError, EntitySaveError, EntityCreationError
 from src.presentation.auxilary_functions import request_json_to_pydantic_json_format, validation_error_to_error_list
 
 router: APIRouter = APIRouter()
@@ -33,11 +33,12 @@ async def create_order(request: Request,
         )
     try:
         await order_service.create_order(order)
-    except EntitySaveError as err:
+    except EntitySaveError | EntityCreationError as err:
         return JSONResponse(
             content={"messages": [err.message]},
             status_code=status.HTTP_400_BAD_REQUEST
         )
+
     return JSONResponse(
         content={"messages" : ["Заказ успешно создан"]},
         status_code=status.HTTP_201_CREATED
