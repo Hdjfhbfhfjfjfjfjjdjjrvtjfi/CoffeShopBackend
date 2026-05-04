@@ -275,7 +275,8 @@ class OrderRepository(IOrderRepository):
         employee: EmployeeModel = await self.employee_context.get(
             id=order.employee_id
         )
-        if not (await employee.work_card.is_active):
+        employee_work_card: WorkCardModel = await employee.work_card
+        if employee_work_card is None or not employee_work_card.is_active:
             raise EntityCreationError("Сотрудник не находится на работе")
         order_items: list[OrderItemModel] = [await self.order_item_context.get(id=order_item_id)
                                              for order_item_id in order.order_item_ids]
